@@ -7,8 +7,8 @@ import { Location, Category, Place } from '../models/location.model';
 export class LocationService {
   private locations: Location[] = [
     {
-      id: 'banaras',
-      name: 'Varanasi (Banaras)',
+      id: 'wada',
+      name: 'Wada ',
       image: 'assets/images/banaras.png',
       description: 'The spiritual capital of India, one of the oldest living cities in the world',
       categories: [
@@ -25,6 +25,8 @@ export class LocationService {
               image: 'https://images.unsplash.com/photo-1582510003544-4d00b7f74220?w=800',
               latitude: 25.3109,
               longitude: 83.0107,
+              x: 45,
+              y: 30,
               address: 'Lahori Tola, Varanasi, Uttar Pradesh 221001'
             },
             {
@@ -35,6 +37,8 @@ export class LocationService {
               image: 'https://images.unsplash.com/photo-1605649487212-47bdab064df7?w=800',
               latitude: 25.2677,
               longitude: 82.9913,
+              x: 55,
+              y: 60,
               address: 'Sankat Mochan, Varanasi, Uttar Pradesh 221005'
             }
           ]

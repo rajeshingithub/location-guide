@@ -9,14 +9,18 @@ import { Location } from '../../models/location.model';
   standalone: true,
   imports: [CommonModule],
   templateUrl: './location-details.component.html',
-  styleUrl: './location-details.component.css' // Note: Angular 17+ uses styleUrl, older uses styleUrls
+  styleUrl: './location-details.component.css'
 })
 export class LocationDetailsComponent implements OnInit {
   location: Location | undefined;
   locationId: string = '';
-
-  // Variable to hold the final css string
   headerImageCss: string = '';
+
+  // Static Map Variables
+  mapPins: any[] = [];
+  activePinId: string | null = null;
+  // Placeholder map image - Replace with your screenshot later
+  staticMapUrl: string = '/assets/images/image.png';
 
   constructor(
     private route: ActivatedRoute,
@@ -29,21 +33,50 @@ export class LocationDetailsComponent implements OnInit {
       this.locationId = params['id'];
       this.location = this.locationService.getLocationById(this.locationId);
 
-      // Calculate the image path immediately after getting location
       this.setHeaderImage();
+      this.prepareMapPins();
     });
   }
 
+  // 1. Prepare Pins based on X/Y coordinates in your service
+  prepareMapPins(): void {
+    this.mapPins = [];
+    if (this.location && this.location.categories) {
+      this.location.categories.forEach(cat => {
+        if (['Temples', 'Scenery'].includes(cat.name)) {
+          cat.places.forEach(place => {
+            // Only add if x/y coordinates exist
+            if (place.x !== undefined && place.y !== undefined) {
+              this.mapPins.push({
+                ...place,
+                categoryName: cat.name
+              });
+            }
+          });
+        }
+      });
+    }
+  }
+
+  // 2. Click handler for Map Pins
+  togglePin(pinId: string): void {
+    if (this.activePinId === pinId) {
+      this.activePinId = null; // Close if clicking same pin
+    } else {
+      this.activePinId = pinId; // Open new pin
+    }
+  }
+
+  // 3. Header Logic
   setHeaderImage(): void {
     if (!this.location) return;
-
-    // Logic to map location name to your local assets
-    // Based on your screenshot file names: banaras.png, khajuraho.png, mathura.png, ujjain.png
     const name = this.location.name.toLowerCase();
-    let imageName = 'banaras.png'; // Default fallback
+    let imageName = 'banaras.png';
 
     if (name.includes('varanasi') || name.includes('banaras')) {
       imageName = 'banaras.png';
+      // Optional: Set specific map image for Varanasi
+      // this.staticMapUrl = 'assets/images/varanasi-map.jpg';
     } else if (name.includes('mathura')) {
       imageName = 'mathura.png';
     } else if (name.includes('ujjain')) {
@@ -52,8 +85,6 @@ export class LocationDetailsComponent implements OnInit {
       imageName = 'khajuraho.png';
     }
 
-    // Set the full CSS string. 
-    // IMPORTANT: 'assets/...' works because Angular serves 'src/assets' at the root '/assets'
     this.headerImageCss = `url('/assets/images/${imageName}')`;
   }
 

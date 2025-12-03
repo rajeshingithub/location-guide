@@ -22,4 +22,7 @@ export interface Place {
   latitude: number;
   longitude: number;
   address: string;
+
+  x?: number; // Percentage from Left
+  y?: number; // Percentage from Top
 }

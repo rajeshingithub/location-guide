@@ -13,12 +13,35 @@
 
         <!-- Centered Content -->
         <div class="header-content">
-            <h1 class="location-title">{{ location.name }}</h1>
+            <h2 class="location-title">{{ location.name }}</h2>
             <p class="location-description">{{ location.description }}</p>
 
             <button class="btn-view-photos">
                 <span>📷</span> View Photos
             </button>
+        </div>
+    </div>
+
+    <!-- NEW STATIC MAP SECTION -->
+    <div class="static-map-container fade-in">
+        <!-- 1. The Map Image -->
+        <!-- You should replace this URL with a screenshot of the actual city map later -->
+        <img [src]="staticMapUrl" alt="City Map" class="map-image">
+
+        <!-- 2. The Pins Loop -->
+        <div *ngFor="let pin of mapPins" class="map-pin" [class.active]="activePinId === pin.id" [style.left.%]="pin.x"
+            [style.top.%]="pin.y" (click)="togglePin(pin.id)">
+
+            <!-- The Icon -->
+            <div class="pin-icon"></div>
+
+            <!-- The Tooltip (Only shows if active) -->
+            <div class="pin-tooltip" *ngIf="activePinId === pin.id">
+                <!-- Show image if available, else placeholder -->
+                <img [src]="pin.image || 'assets/placeholder.jpg'" class="tooltip-img">
+                <h4 class="tooltip-title">{{ pin.name }}</h4>
+                <span class="tooltip-cat">{{ pin.categoryName }}</span>
+            </div>
         </div>
     </div>
 
