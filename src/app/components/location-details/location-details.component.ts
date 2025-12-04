@@ -19,8 +19,7 @@ export class LocationDetailsComponent implements OnInit {
   // Static Map Variables
   mapPins: any[] = [];
   activePinId: string | null = null;
-  // Placeholder map image - Replace with your screenshot later
-  staticMapUrl: string = '/assets/images/image.png';
+  staticMapUrl: string = '/assets/images/1.jpg'; // Ensure this image exists!
 
   constructor(
     private route: ActivatedRoute,
@@ -34,18 +33,24 @@ export class LocationDetailsComponent implements OnInit {
       this.location = this.locationService.getLocationById(this.locationId);
 
       this.setHeaderImage();
+
+      // Update Map Image Logic
+      if (this.location && this.location.mapImage) {
+        this.staticMapUrl = this.location.mapImage;
+      }
+
       this.prepareMapPins();
     });
   }
 
-  // 1. Prepare Pins based on X/Y coordinates in your service
   prepareMapPins(): void {
     this.mapPins = [];
     if (this.location && this.location.categories) {
       this.location.categories.forEach(cat => {
+        // We include specific categories for the Main Location Map
         if (['Temples', 'Scenery'].includes(cat.name)) {
           cat.places.forEach(place => {
-            // Only add if x/y coordinates exist
+            // Only add if x/y coordinates exist for the static map
             if (place.x !== undefined && place.y !== undefined) {
               this.mapPins.push({
                 ...place,
@@ -58,25 +63,26 @@ export class LocationDetailsComponent implements OnInit {
     }
   }
 
-  // 2. Click handler for Map Pins
   togglePin(pinId: string): void {
     if (this.activePinId === pinId) {
-      this.activePinId = null; // Close if clicking same pin
+      this.activePinId = null;
     } else {
-      this.activePinId = pinId; // Open new pin
+      this.activePinId = pinId;
     }
   }
 
-  // 3. Header Logic
+  // NEW: Navigation Function
+  openGoogleMaps(lat: number, lng: number): void {
+    this.locationService.navigateToPlace(lat, lng);
+  }
+
   setHeaderImage(): void {
     if (!this.location) return;
     const name = this.location.name.toLowerCase();
     let imageName = 'banaras.png';
 
-    if (name.includes('varanasi') || name.includes('banaras')) {
-      imageName = 'banaras.png';
-      // Optional: Set specific map image for Varanasi
-      // this.staticMapUrl = 'assets/images/varanasi-map.jpg';
+    if (name.includes('wada')) {
+      imageName = 'd.jpeg';
     } else if (name.includes('mathura')) {
       imageName = 'mathura.png';
     } else if (name.includes('ujjain')) {
